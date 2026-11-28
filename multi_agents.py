@@ -164,8 +164,66 @@ class MinimaxAgent(MultiAgentSearchAgent):
         natural way to write this. Work out which agent moves next, and when
         the depth goes up.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def value(state, agentIndex, depth):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+
+            if nextAgent == numAgents:
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            if agentIndex == 0:
+                bestValue = float('-inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth)
+                    bestValue = max(bestValue, childValue)
+
+                return bestValue
+
+            else:
+                bestValue = float('inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth)
+                    bestValue = min(bestValue, childValue)
+
+                return bestValue
+
+        actions = gameState.getLegalActions(0)
+
+        if not actions:
+            return STOP
+
+        bestAction = actions[0]
+
+        if self.depth <= 0:
+            return bestAction
+
+        bestValue = float('-inf')
+        nextAgent = 1
+        nextDepth = 0
+
+        if numAgents == 1:
+            nextAgent = 0
+            nextDepth = 1
+
+        for action in actions:
+            successor = gameState.generateSuccessor(0, action)
+            childValue = value(successor, nextAgent, nextDepth)
+
+            if childValue > bestValue:
+                bestValue = childValue
+                bestAction = action
+
+        return bestAction
 
 
 # ----------------------------------------------------------------------
@@ -247,7 +305,7 @@ def betterEvaluationFunction(currentGameState):
     DESCRIPTION: <write something here>
     """
     "*** YOUR CODE HERE ***"
-     pos = state.getRunnerPosition()
+    pos = state.getRunnerPosition()
     remaining = set(state.getKeys())
     total = 0
     while remaining:
