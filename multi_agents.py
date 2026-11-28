@@ -243,8 +243,69 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         than the bound (v > beta at Thomas's levels, v < alpha at a
         Griever's levels). Remember to update alpha at the root as well.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def value(state, agentIndex, depth, alpha, beta):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == numAgents:
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            if agentIndex == 0:
+                bestValue = float('-inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth, alpha, beta)
+                    bestValue = max(bestValue, childValue)
+
+                    if bestValue > beta:
+                        break
+                    alpha = max(alpha, bestValue)
+
+            else:
+                bestValue = float('inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth, alpha, beta)
+                    bestValue = min(bestValue, childValue)
+
+                    if bestValue < alpha:
+                        break
+                    beta = min(beta, bestValue)
+
+            return bestValue
+
+        actions = gameState.getLegalActions(0)
+        if not actions:
+            return STOP
+
+        bestAction = actions[0]
+        if self.depth <= 0:
+            return bestAction
+
+        nextAgent = 1
+        nextDepth = 0
+        if numAgents == 1:
+            nextAgent = 0
+            nextDepth = 1
+
+        alpha = float('-inf')
+        beta = float('inf')
+        for action in actions:
+            successor = gameState.generateSuccessor(0, action)
+            score = value(successor, nextAgent, nextDepth, alpha, beta)
+
+            if score > alpha:
+                bestAction = action
+                alpha = score
+
+        return bestAction
 
 
 # ----------------------------------------------------------------------
