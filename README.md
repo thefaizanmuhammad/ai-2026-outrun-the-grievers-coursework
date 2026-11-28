@@ -70,7 +70,7 @@ The planned branches are:
 
 Both members must work on their respective branches and keep edits limited to assigned functions. Make focused commits and push completed, tested work to the appropriate branch, then open a pull request into `main` for the other member to review. Coordinate Q4 edits rather than modifying the same function simultaneously.
 
-After each merge, synchronize with `main`. Resolve conflicts by preserving both members' assigned implementations, then rerun the relevant checks. Verify that the final `main` contains all five implementations. Branch creation and any branch protection changes remain pending explicit authorization.
+After each merge, synchronize with `main`. Resolve conflicts by preserving both members' assigned implementations, then rerun the relevant checks. Verify that the final `main` contains all five implementations.
 
 ### Implementation order
 
@@ -93,7 +93,7 @@ python gametrees.py
 
 `--list` loads and lists all six supplied mazes. `beeline` is the instructor's worked example; `-q` runs without graphics. The baseline was checked with Python 3.14.3, and all eight Python files passed syntax compilation.
 
-The starter `gametrees.py` currently reports **not implemented yet** for the search agents. This is expected and does not count as passing those checks. After implementation, verify the exact actions and generated-state counts in the manual's **Checking your work** table. Use the prescribed `-n 10 -q` experiments for the report and the specified 20-game `dead_end` comparison.
+Compare the game-tree results and first-move state counts with the manual's **Checking your work** table. Use the prescribed `-n 10 -q` experiments for the report and the specified 20-game `dead_end` comparison.
 
 ## Submission requirements
 

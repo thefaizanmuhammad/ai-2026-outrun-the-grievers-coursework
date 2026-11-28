@@ -96,7 +96,6 @@ class ReflexAgent(Agent):
         newKeys = successorGameState.getKeys()
         newGrieverPositions = successorGameState.getGrieverPositions()
 
-        "*** YOUR CODE HERE ***"
         if successorGameState.isLose():
             return -1e6
         if successorGameState.isWin():
@@ -116,7 +115,7 @@ class ReflexAgent(Agent):
                 score = score - 50
         if action == STOP:
             score = score - 10
-        return successorGameState.getScore()
+        return score
 
 
 def scoreEvaluationFunction(currentGameState):
@@ -243,8 +242,69 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         than the bound (v > beta at Thomas's levels, v < alpha at a
         Griever's levels). Remember to update alpha at the root as well.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        numAgents = gameState.getNumAgents()
+
+        def value(state, agentIndex, depth, alpha, beta):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            nextAgent = agentIndex + 1
+            nextDepth = depth
+            if nextAgent == numAgents:
+                nextAgent = 0
+                nextDepth = depth + 1
+
+            if agentIndex == 0:
+                bestValue = float('-inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth, alpha, beta)
+                    bestValue = max(bestValue, childValue)
+
+                    if bestValue > beta:
+                        break
+                    alpha = max(alpha, bestValue)
+
+            else:
+                bestValue = float('inf')
+
+                for action in state.getLegalActions(agentIndex):
+                    successor = state.generateSuccessor(agentIndex, action)
+                    childValue = value(successor, nextAgent, nextDepth, alpha, beta)
+                    bestValue = min(bestValue, childValue)
+
+                    if bestValue < alpha:
+                        break
+                    beta = min(beta, bestValue)
+
+            return bestValue
+
+        actions = gameState.getLegalActions(0)
+        if not actions:
+            return STOP
+
+        bestAction = actions[0]
+        if self.depth <= 0:
+            return bestAction
+
+        nextAgent = 1
+        nextDepth = 0
+        if numAgents == 1:
+            nextAgent = 0
+            nextDepth = 1
+
+        alpha = float('-inf')
+        beta = float('inf')
+        for action in actions:
+            successor = gameState.generateSuccessor(0, action)
+            score = value(successor, nextAgent, nextDepth, alpha, beta)
+
+            if score > alpha:
+                bestAction = action
+                alpha = score
+
+        return bestAction
 
 
 # ----------------------------------------------------------------------
@@ -261,63 +321,78 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         plies. Model every Griever as choosing uniformly at random among its
         legal actions, so a Griever's value is the AVERAGE of its children.
         """
-        "*** YOUR CODE HERE ***"
+        numAgents = gameState.getNumAgents()
+
         def value(state, agentIndex, depth):
             if state.isWin() or state.isLose() or depth == self.depth:
                 return self.evaluationFunction(state)
-            actions = state.getLegalActions(agentIndex)
+
             nextAgent = agentIndex + 1
             nextDepth = depth
-            if nextAgent == state.getNumAgents():
+            if nextAgent == numAgents:
                 nextAgent = 0
                 nextDepth = depth + 1
-            childValues = [value(state.generateSuccessor(agentIndex, action), nextAgent, nextDepth) for action in actions]
+
+            childValues = []
+            for action in state.getLegalActions(agentIndex):
+                successor = state.generateSuccessor(agentIndex, action)
+                childValues.append(value(successor, nextAgent, nextDepth))
+
             if agentIndex == 0:
                 return max(childValues)
-            return sum(childValues) / float(len(childValues))
-        bestAction = None
-        bestValue = float('-inf')
+            return sum(childValues) / len(childValues)
+
         actions = gameState.getLegalActions(0)
+        if not actions:
+            return STOP
+
+        bestAction = actions[0]
+        if self.depth <= 0:
+            return bestAction
+
+        bestValue = float('-inf')
         nextAgent = 1
         nextDepth = 0
-        if nextAgent == gameState.getNumAgents():
+        if numAgents == 1:
             nextAgent = 0
             nextDepth = 1
+
         for action in actions:
-            v = value(gameState.generateSuccessor(0, action), nextAgent, nextDepth)
-            if v > bestValue:
-                bestValue = v
+            successor = gameState.generateSuccessor(0, action)
+            score = value(successor, nextAgent, nextDepth)
+            if score > bestValue:
+                bestValue = score
                 bestAction = action
+
         return bestAction
-        util.raiseNotDefined()
 
 
 # ----------------------------------------------------------------------
 # Q5: Evaluation function
 # ----------------------------------------------------------------------
 def betterEvaluationFunction(currentGameState):
-    """
-    Q5: a much better evaluation function for the search agents.
+    """Prefer high scores, short routes through the keys, and safe positions."""
+    state = currentGameState
+    score = state.getScore()
+    if state.isWin() or state.isLose():
+        return score
 
-    Unlike the Q1 evaluation function, this one scores a STATE, not an
-    action. Describe what it does here and in your report:
-
-    DESCRIPTION: <write something here>
-    """
-    "*** YOUR CODE HERE ***"
     pos = state.getRunnerPosition()
+    for griever in state.getGrieverPositions():
+        distance = state.mazeDistance(pos, griever)
+        if distance <= 1:
+            score -= 24
+        elif distance == 2:
+            score -= 6
+
     remaining = set(state.getKeys())
-    total = 0
     while remaining:
-        nxt = min(remaining, key=lambda key: state.mazeDistance(pos, key))
-        step = state.mazeDistance(pos, nxt)
-        if step == float('inf'):
-            return step
-        total = total +step
-        remaining.remove(nxt)
-        pos = nxt
-    return total + state.mazeDistance(pos, state.getExit())
-    util.raiseNotDefined()
+        nearest = min(remaining, key=lambda key: state.mazeDistance(pos, key))
+        score -= state.mazeDistance(pos, nearest)
+        remaining.remove(nearest)
+        pos = nearest
+
+    return score - state.mazeDistance(pos, state.getExit())
 
 
 # Abbreviation
