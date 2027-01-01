@@ -6,7 +6,7 @@ AI coursework project implementing reflex agents, minimax, alpha-beta pruning, e
 
 **Technologies:** Python and the instructor-provided starter framework.
 
-**Status:** Starter framework only; Q1–Q5 remain to be implemented and verified.
+[Agent implementations](multi_agents.py) · [Project report](report.pdf)
 
 ## Project structure
 
@@ -28,6 +28,7 @@ ai-2026-outrun-the-grievers-coursework/
 ├── multi_agents.py
 ├── play.py
 ├── README.md
+├── report.pdf
 └── util.py
 ```
 
@@ -94,6 +95,15 @@ python gametrees.py
 `--list` loads and lists all six supplied mazes. `beeline` is the instructor's worked example; `-q` runs without graphics. The baseline was checked with Python 3.14.3, and all eight Python files passed syntax compilation.
 
 Compare the game-tree results and first-move state counts with the manual's **Checking your work** table. Use the prescribed `-n 10 -q` experiments for the report and the specified 20-game `dead_end` comparison.
+
+### Compare minimax and alpha-beta
+
+Run both agents from the same starting position and depth. Each command stops after one decision, so you can compare the first action and the number of generated states without playing a full game.
+
+```powershell
+python play.py -a minimax -l duel -d 2 --first-move
+python play.py -a alphabeta -l duel -d 2 --first-move
+```
 
 ## Submission requirements
 
